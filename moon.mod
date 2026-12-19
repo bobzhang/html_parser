@@ -1,6 +1,6 @@
 name = "bobzhang/html_parser"
 
-version = "0.2.6"
+version = "0.2.7"
 
 import {
   "moonbitlang/async@0.22.11",
