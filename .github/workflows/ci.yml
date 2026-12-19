@@ -34,4 +34,6 @@ jobs:
         run: moon update
 
       - name: Run repository checks
+        env:
+          SKIP_MBTI_DIFF: ${{ matrix.moonbit != 'pre-release' && '1' || '0' }}
         run: moon run --target native scripts/check_ci.mbtx --skip-without-credentials
