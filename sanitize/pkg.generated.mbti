@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/html_parser/sanitize"
 
 import {
@@ -48,9 +48,7 @@ pub fn DisallowedTagHandling::not_equal(Self, Self) -> Bool
 pub fn DisallowedTagHandling::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct SanitizationPolicy {
-  // private fields
-}
+type SanitizationPolicy
 pub fn SanitizationPolicy::SanitizationPolicy(Array[String], allowed_attributes? : Map[String, Array[String]], url_policy? : UrlPolicy, drop_comments? : Bool, drop_doctype? : Bool, drop_foreign_namespaces? : Bool, drop_content_tags? : Array[String], disallowed_tag_handling? : DisallowedTagHandling, force_link_rel? : Array[String], allowed_css_properties? : Array[String], strip_invisible_unicode? : Bool, selector_limits? : @selector.SelectorLimits, unsafe_handling? : UnsafeHandling) -> Self
 pub fn SanitizationPolicy::collected_security_errors(Self) -> Array[@core.ParseError]
 pub fn SanitizationPolicy::has_url_rule(Self, String, String) -> Bool
@@ -62,9 +60,7 @@ pub fn SanitizationPolicy::selector_limits(Self) -> @selector.SelectorLimits
 pub fn SanitizationPolicy::to_repr(Self) -> @debug.Repr
 pub fn SanitizationPolicy::with_extra_allowed_tags(Self, Array[String]) -> Self
 
-pub struct SanitizeTransformObserver {
-  // private fields
-}
+type SanitizeTransformObserver
 pub fn SanitizeTransformObserver::SanitizeTransformObserver(((@dom.Node) -> Unit)?, ((String, @dom.Node?) -> Unit)?) -> Self
 
 #derive(Eq, @debug.Debug)
@@ -80,9 +76,7 @@ pub fn UnsafeHandling::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn UnsafeHandling::to_repr(Self) -> @debug.Repr
 
-pub struct UrlFilter {
-  // private fields
-}
+type UrlFilter
 pub fn UrlFilter::UrlFilter((String, String, String) -> String?) -> Self
 pub fn UrlFilter::to_repr(Self) -> @debug.Repr
 pub impl @debug.Debug for UrlFilter
@@ -101,33 +95,25 @@ pub fn UrlHandling::not_equal(Self, Self) -> Bool
 pub fn UrlHandling::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct UrlPolicy {
-  // private fields
-}
+type UrlPolicy
 pub fn UrlPolicy::UrlPolicy(default_handling? : UrlHandling, default_allow_relative? : Bool, allow_rules? : Array[UrlPolicyRule], proxy? : UrlProxy, url_filter? : UrlFilter) -> Self
 #deprecated
 pub fn UrlPolicy::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct UrlPolicyRule {
-  // private fields
-}
+type UrlPolicyRule
 pub fn UrlPolicyRule::UrlPolicyRule(StringView, StringView, UrlRule) -> Self
 #deprecated
 pub fn UrlPolicyRule::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct UrlProxy {
-  // private fields
-}
+type UrlProxy
 pub fn UrlProxy::UrlProxy(StringView, param? : String) -> Self
 #deprecated
 pub fn UrlProxy::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct UrlRule {
-  // private fields
-}
+type UrlRule
 pub fn UrlRule::UrlRule(allowed_schemes? : Array[String], allowed_hosts? : Array[String], allow_fragment? : Bool, resolve_protocol_relative? : String?, handling? : UrlHandling, allow_relative? : Bool, proxy? : UrlProxy) -> Self
 #deprecated
 pub fn UrlRule::to_repr(Self) -> @debug.Repr

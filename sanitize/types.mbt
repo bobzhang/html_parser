@@ -30,8 +30,8 @@ pub(all) enum UrlHandling {
 ///
 /// The callback receives normalized tag name, normalized attribute name, and the
 /// raw attribute value. Returning `None` drops the URL.
-pub struct UrlFilter {
-  priv callback : (String, String, String) -> String?
+struct UrlFilter {
+  callback : (String, String, String) -> String?
 }
 
 ///|
@@ -46,9 +46,9 @@ pub impl Debug for UrlFilter with fn to_repr(_) {
 /// `url&param=<encoded-url>` depending on whether the proxy URL already has a
 /// query string.
 #derive(Debug)
-pub struct UrlProxy {
-  priv url : String
-  priv param : String
+struct UrlProxy {
+  url : String
+  param : String
 }
 
 ///|
@@ -58,23 +58,23 @@ pub struct UrlProxy {
 /// protocol-relative URLs, override relative-URL handling, or route accepted
 /// URLs through a proxy.
 #derive(Debug)
-pub struct UrlRule {
-  priv allow_fragment : Bool
-  priv resolve_protocol_relative : String?
-  priv allowed_schemes : Set[String]
-  priv allowed_hosts : Set[String]
-  priv handling : UrlHandling?
-  priv allow_relative : Bool?
-  priv proxy : UrlProxy?
+struct UrlRule {
+  allow_fragment : Bool
+  resolve_protocol_relative : String?
+  allowed_schemes : Set[String]
+  allowed_hosts : Set[String]
+  handling : UrlHandling?
+  allow_relative : Bool?
+  proxy : UrlProxy?
 }
 
 ///|
 /// URL rule bound to a tag and attribute name.
 #derive(Debug)
-pub struct UrlPolicyRule {
-  priv tag : String
-  priv attr : String
-  priv rule : UrlRule
+struct UrlPolicyRule {
+  tag : String
+  attr : String
+  rule : UrlRule
 }
 
 ///|
@@ -83,12 +83,12 @@ pub struct UrlPolicyRule {
 /// Exact `(tag, attr)` rules take precedence. Unmatched URL-like attributes use
 /// the default handling and relative-URL behavior.
 #derive(Debug)
-pub struct UrlPolicy {
-  priv default_handling : UrlHandling
-  priv default_allow_relative : Bool
-  priv allow_rules : Map[String, UrlRule]
-  priv proxy : UrlProxy?
-  priv url_filter : UrlFilter?
+struct UrlPolicy {
+  default_handling : UrlHandling
+  default_allow_relative : Bool
+  allow_rules : Map[String, UrlRule]
+  proxy : UrlProxy?
+  url_filter : UrlFilter?
 }
 
 ///|
@@ -98,19 +98,19 @@ pub struct UrlPolicy {
 /// doctype handling, foreign-content hardening, CSS style allowlists, selector
 /// limits used by transform hooks, and unsafe-input reporting.
 #derive(Debug)
-pub struct SanitizationPolicy {
-  priv allowed_tags : Set[String]
-  priv allowed_attributes : Map[String, Set[String]]
-  priv url_policy : UrlPolicy
-  priv drop_comments : Bool
-  priv drop_doctype : Bool
-  priv drop_foreign_namespaces : Bool
-  priv drop_content_tags : Set[String]
-  priv disallowed_tag_handling : DisallowedTagHandling
-  priv force_link_rel : Array[String]
-  priv allowed_css_properties : Set[String]
-  priv strip_invisible_unicode : Bool
-  priv selector_limits : @sel.SelectorLimits
-  priv unsafe_handling : UnsafeHandling
-  priv security_errors : Array[@core.ParseError]
+struct SanitizationPolicy {
+  allowed_tags : Set[String]
+  allowed_attributes : Map[String, Set[String]]
+  url_policy : UrlPolicy
+  drop_comments : Bool
+  drop_doctype : Bool
+  drop_foreign_namespaces : Bool
+  drop_content_tags : Set[String]
+  disallowed_tag_handling : DisallowedTagHandling
+  force_link_rel : Array[String]
+  allowed_css_properties : Set[String]
+  strip_invisible_unicode : Bool
+  selector_limits : @sel.SelectorLimits
+  unsafe_handling : UnsafeHandling
+  security_errors : Array[@core.ParseError]
 }

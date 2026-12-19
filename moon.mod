@@ -3,7 +3,7 @@ name = "bobzhang/html_parser"
 version = "0.2.6"
 
 import {
-  "moonbitlang/async@0.22.10",
+  "moonbitlang/async@0.22.11",
 }
 
 readme = "README.mbt.md"

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/html_parser/linkify"
 
 import {
@@ -34,9 +34,7 @@ pub fn LinkMatch::not_equal(Self, Self) -> Bool
 pub fn LinkMatch::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
-pub struct LinkifyConfig {
-  // private fields
-}
+type LinkifyConfig
 pub fn LinkifyConfig::LinkifyConfig(fuzzy_ip? : Bool, extra_tlds? : Array[String]) -> Self
 #deprecated
 pub fn LinkifyConfig::to_repr(Self) -> @debug.Repr
