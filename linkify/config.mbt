@@ -15,9 +15,9 @@ pub(all) struct LinkMatch {
 ///|
 /// Options for the plain-text link scanner.
 #derive(Debug)
-pub struct LinkifyConfig {
-  priv fuzzy_ip : Bool
-  priv extra_tlds : Set[String]
+struct LinkifyConfig {
+  fuzzy_ip : Bool
+  extra_tlds : Set[String]
 }
 
 ///|

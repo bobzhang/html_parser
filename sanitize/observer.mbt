@@ -4,9 +4,9 @@
 /// The node hook runs for events that have an associated DOM node. The report
 /// callback receives every sanitizer event message and the optional related
 /// node, including unsafe input that was stripped or collected.
-pub struct SanitizeTransformObserver {
-  priv hook : ((@dom.Node) -> Unit)?
-  priv report_callback : ((String, @dom.Node?) -> Unit)?
+struct SanitizeTransformObserver {
+  hook : ((@dom.Node) -> Unit)?
+  report_callback : ((String, @dom.Node?) -> Unit)?
 }
 
 ///|

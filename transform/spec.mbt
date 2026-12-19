@@ -91,27 +91,27 @@ impl Debug for TransformReportCallback with fn to_repr(_) {
 /// URL/style, utility, and sanitizer transforms. Most selector and node-kind
 /// transforms also support hook/report callbacks.
 #derive(Debug)
-pub struct TransformSpec {
-  priv kind : TransformKind
-  priv enabled : Bool
-  priv selector : String
-  priv attr_patch : Map[String, String?]?
-  priv attr_patterns : Array[String]
-  priv allowed_attrs : Map[String, Array[String]]?
-  priv merge_tag : String
-  priv merge_attr : String
-  priv merge_tokens : Array[String]
-  priv sanitize_policy : @san.SanitizationPolicy?
-  priv node_callback : TransformNodeCallback?
-  priv attrs_callback : TransformAttrsCallback?
-  priv decide_callback : TransformDecideCallback?
-  priv node_hook : TransformNodeCallback?
-  priv report_callback : TransformReportCallback?
-  priv skip_tags : Array[String]
-  priv strip_whitespace : Bool
-  priv linkify_config : @link.LinkifyConfig?
-  priv linkify_skip_tags : Array[String]
-  priv stage_transforms : Array[TransformSpec]
+struct TransformSpec {
+  kind : TransformKind
+  enabled : Bool
+  selector : String
+  attr_patch : Map[String, String?]?
+  attr_patterns : Array[String]
+  allowed_attrs : Map[String, Array[String]]?
+  merge_tag : String
+  merge_attr : String
+  merge_tokens : Array[String]
+  sanitize_policy : @san.SanitizationPolicy?
+  node_callback : TransformNodeCallback?
+  attrs_callback : TransformAttrsCallback?
+  decide_callback : TransformDecideCallback?
+  node_hook : TransformNodeCallback?
+  report_callback : TransformReportCallback?
+  skip_tags : Array[String]
+  strip_whitespace : Bool
+  linkify_config : @link.LinkifyConfig?
+  linkify_skip_tags : Array[String]
+  stage_transforms : Array[TransformSpec]
 }
 
 ///|
