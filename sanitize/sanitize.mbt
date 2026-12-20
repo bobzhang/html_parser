@@ -36,7 +36,7 @@ priv struct SanitizeFrame {
 }
 
 ///|
-fn SanitizeFrame::new(
+fn SanitizeFrame::SanitizeFrame(
   node : @dom.Node,
   on_done : SanitizeResume,
 ) -> SanitizeFrame {
@@ -154,7 +154,7 @@ fn sanitize_container_children(
   policy : SanitizationPolicy,
   observer : SanitizeTransformObserver?,
 ) -> Unit raise @core.HtmlError {
-  let stack : Array[SanitizeFrame] = [SanitizeFrame::new(root, Advance)]
+  let stack : Array[SanitizeFrame] = [SanitizeFrame(root, Advance)]
   // User callbacks can reparent or rename active ancestors mid-walk, which
   // would make cached foreign answers stale. With any callback present, check
   // the live ancestor chain every time, exactly like the recursive walk did.
@@ -177,7 +177,7 @@ fn sanitize_container_children(
         Advance => outer.index += 1
         TemplateThenAdvance(element) =>
           match element.template_contents {
-            Some(contents) => stack.push(SanitizeFrame::new(contents, Advance))
+            Some(contents) => stack.push(SanitizeFrame(contents, Advance))
             None => outer.index += 1
           }
         Unwrap => outer.index += unwrap_child_at(outer.node, outer.index)
@@ -276,12 +276,12 @@ fn sanitize_container_children(
               let start_tag = sanitizer_escaped_start_tag_for(child)
               let end_tag = sanitizer_escaped_end_tag_for(child)
               stack.push(
-                SanitizeFrame::new(child, Escape(child~, start_tag~, end_tag~)),
+                SanitizeFrame(child, Escape(child~, start_tag~, end_tag~)),
               )
             }
             Unwrap => {
               child.flatten_template_contents()
-              stack.push(SanitizeFrame::new(child, Unwrap))
+              stack.push(SanitizeFrame(child, Unwrap))
             }
           }
         } else {
@@ -296,11 +296,11 @@ fn sanitize_container_children(
           } else if sanitize_rawtext_element_children(child, policy, observer) {
             frame.index += 1
           } else {
-            stack.push(SanitizeFrame::new(child, TemplateThenAdvance(child)))
+            stack.push(SanitizeFrame(child, TemplateThenAdvance(child)))
           }
         }
       }
-      Document | Fragment => stack.push(SanitizeFrame::new(child, Advance))
+      Document | Fragment => stack.push(SanitizeFrame(child, Advance))
     }
   }
 }

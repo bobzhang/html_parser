@@ -40,7 +40,7 @@ fn linkify_transform_children(
   skip_linkify : Bool,
   transform : TransformSpec,
 ) -> Unit {
-  let stack : Array[WalkFrame] = [WalkFrame::new(root, skip=skip_linkify)]
+  let stack : Array[WalkFrame] = [WalkFrame(root, skip=skip_linkify)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -72,13 +72,13 @@ fn linkify_transform_children(
       }
       Document | Fragment => {
         frame.index = index + 1
-        stack.push(WalkFrame::new(child, skip=frame.skip))
+        stack.push(WalkFrame(child, skip=frame.skip))
       }
       Element => {
         let child_skip = frame.skip ||
           skip_tags.contains(@syn.lower_ascii(child.name))
         frame.index = index + 1
-        stack.push(WalkFrame::new(child, skip=child_skip))
+        stack.push(WalkFrame(child, skip=child_skip))
       }
       _ => frame.index = index + 1
     }

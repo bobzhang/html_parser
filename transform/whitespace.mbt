@@ -47,7 +47,7 @@ fn collapse_whitespace_children(
   skip : Bool,
   transform : TransformSpec,
 ) -> Unit {
-  let stack : Array[WalkFrame] = [WalkFrame::new(root, skip~)]
+  let stack : Array[WalkFrame] = [WalkFrame(root, skip~)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -79,11 +79,11 @@ fn collapse_whitespace_children(
           }
         }
       }
-      Document | Fragment => stack.push(WalkFrame::new(child, skip=frame.skip))
+      Document | Fragment => stack.push(WalkFrame(child, skip=frame.skip))
       Element => {
         let child_skip = frame.skip ||
           skip_tags.contains(@syn.lower_ascii(child.name))
-        stack.push(WalkFrame::new(child, skip=child_skip))
+        stack.push(WalkFrame(child, skip=child_skip))
       }
       _ => ()
     }

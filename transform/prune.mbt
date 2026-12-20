@@ -74,7 +74,7 @@ fn prune_empty_children(
   transforms : Array[TransformSpec],
   limits : @sel.SelectorLimits,
 ) -> Unit raise @core.HtmlError {
-  let stack : Array[WalkFrame] = [WalkFrame::new(root)]
+  let stack : Array[WalkFrame] = [WalkFrame(root)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -96,11 +96,11 @@ fn prune_empty_children(
     match child.kind {
       Document | Fragment => {
         frame.index = index + 1
-        stack.push(WalkFrame::new(child))
+        stack.push(WalkFrame(child))
       }
       Element => {
         frame.pending = Some(child)
-        stack.push(WalkFrame::new(child))
+        stack.push(WalkFrame(child))
       }
       _ => frame.index = index + 1
     }

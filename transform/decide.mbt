@@ -94,7 +94,7 @@ fn decide_transform_children(
   limits : @sel.SelectorLimits,
 ) -> Unit raise @core.HtmlError {
   let all_nodes = decide_transform_all_nodes(transform)
-  let stack : Array[WalkFrame] = [WalkFrame::new(root)]
+  let stack : Array[WalkFrame] = [WalkFrame(root)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -111,7 +111,7 @@ fn decide_transform_children(
         Keep => {
           frame.index = index + 1
           match child.kind {
-            Document | Fragment | Element => stack.push(WalkFrame::new(child))
+            Document | Fragment | Element => stack.push(WalkFrame(child))
             _ => ()
           }
         }
@@ -126,7 +126,7 @@ fn decide_transform_children(
     } else {
       frame.index = index + 1
       match child.kind {
-        Document | Fragment | Element => stack.push(WalkFrame::new(child))
+        Document | Fragment | Element => stack.push(WalkFrame(child))
         _ => ()
       }
     }
