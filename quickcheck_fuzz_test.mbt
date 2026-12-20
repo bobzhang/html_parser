@@ -140,7 +140,7 @@ fn origin_is_consistent(src : String, node : @dom.Node) -> Bool {
   let mut line = 1
   let mut line_start = 0
   for index in 0..<offset {
-    if src.code_unit_at(index) == '\n' {
+    if src[index] == '\n' {
       line += 1
       line_start = index + 1
     }
@@ -151,8 +151,7 @@ fn origin_is_consistent(src : String, node : @dom.Node) -> Bool {
   }
   // A comment or an element made from a tag records where its `<` was.
   match node.kind() {
-    Element | Comment =>
-      offset < src.length() && src.code_unit_at(offset) == '<'
+    Element | Comment => offset < src.length() && src[offset] == '<'
     _ => true
   }
 }
