@@ -18,7 +18,7 @@ priv struct WalkFrame {
 }
 
 ///|
-fn WalkFrame::new(node : @dom.Node, skip~ : Bool = false) -> WalkFrame {
+fn WalkFrame::WalkFrame(node : @dom.Node, skip~ : Bool = false) -> WalkFrame {
   { node, skip, entered: false, index: 0, pending: None, }
 }
 
@@ -36,7 +36,7 @@ fn WalkFrame::schedule_template_first(
   self.entered = true
   match self.node.template_contents {
     Some(contents) => {
-      stack.push(WalkFrame::new(contents, skip=self.skip))
+      stack.push(WalkFrame(contents, skip=self.skip))
       true
     }
     None => false

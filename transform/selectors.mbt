@@ -38,7 +38,7 @@ fn transform_children(
   transform : TransformSpec,
   limits : @sel.SelectorLimits,
 ) -> Unit raise @core.HtmlError {
-  let stack : Array[SelectorWalkFrame] = [Walk(WalkFrame::new(root))]
+  let stack : Array[SelectorWalkFrame] = [Walk(WalkFrame(root))]
   while stack.last() is Some(top) {
     match top {
       AfterUnwrap(frame) => {
@@ -49,8 +49,7 @@ fn transform_children(
           let child = parent.children[frame.start + offset]
           frame.offset = offset + 1
           match child.kind {
-            Document | Fragment | Element =>
-              stack.push(Walk(WalkFrame::new(child)))
+            Document | Fragment | Element => stack.push(Walk(WalkFrame(child)))
             _ => ()
           }
         } else {
@@ -61,7 +60,7 @@ fn transform_children(
         if !frame.entered {
           frame.entered = true
           if frame.node.template_contents is Some(contents) {
-            stack.push(Walk(WalkFrame::new(contents)))
+            stack.push(Walk(WalkFrame(contents)))
             continue
           }
         }
@@ -111,17 +110,17 @@ fn transform_children(
                 )
               }
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             DropAttributes => {
               ignore(apply_drop_attrs_transform(child, transform))
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             AllowlistAttributes => {
               ignore(apply_allowlist_attrs_transform(child, transform))
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             MergeAttributeTokens => {
               if apply_merge_attrs_transform(child, transform) {
@@ -133,14 +132,14 @@ fn transform_children(
                 )
               }
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             EditElement => {
               apply_edit_transform(child, transform)
               if index < parent.children.length() &&
                 physical_equal(parent.children[index], child) {
                 frame.index = index + 1
-                stack.push(Walk(WalkFrame::new(child)))
+                stack.push(Walk(WalkFrame(child)))
               }
             }
             EditAttributes => {
@@ -152,26 +151,25 @@ fn transform_children(
               if index < parent.children.length() &&
                 physical_equal(parent.children[index], child) {
                 frame.index = index + 1
-                stack.push(Walk(WalkFrame::new(child)))
+                stack.push(Walk(WalkFrame(child)))
               }
             }
             DropUrlAttributes => {
               ignore(apply_drop_url_attrs_transform(child, transform))
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             AllowStyleAttributes => {
               ignore(apply_allow_style_attrs_transform(child, transform))
               frame.index = index + 1
-              stack.push(Walk(WalkFrame::new(child)))
+              stack.push(Walk(WalkFrame(child)))
             }
             _ => frame.index = index + 1
           }
         } else {
           frame.index = index + 1
           match child.kind {
-            Document | Fragment | Element =>
-              stack.push(Walk(WalkFrame::new(child)))
+            Document | Fragment | Element => stack.push(Walk(WalkFrame(child)))
             _ => ()
           }
         }

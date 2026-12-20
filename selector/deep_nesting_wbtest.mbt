@@ -195,7 +195,7 @@ test "ancestor repeat guard matches the visited-list scan" {
   for _ in 0..<3000 {
     let nodes = random_selector_graph(rng)
     for start in nodes {
-      let guard_ = AncestorRepeatGuard::new(start)
+      let guard_ = AncestorRepeatGuard(start)
       let visited = [start]
       let mut cursor = start.parent
       let mut index = 1
@@ -219,7 +219,7 @@ test "ancestor repeat guard matches the visited-list scan" {
         chain[i].parent = Some(chain[i + 1])
       }
       chain[tail + cycle - 1].parent = Some(chain[tail])
-      let guard_ = AncestorRepeatGuard::new(chain[0])
+      let guard_ = AncestorRepeatGuard(chain[0])
       for index in 1..<(tail + cycle) {
         assert_eq(guard_.repeats_at(index), false)
       }

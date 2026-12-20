@@ -10,7 +10,7 @@ pub fn render_node_html(
   indent_size : Int32,
   quote : Char,
 ) -> String raise @core.HtmlError {
-  let writer = HtmlWriter::new(node, pretty, indent_size, quote)
+  let writer = HtmlWriter(node, pretty, indent_size, quote)
   writer.tasks.push(
     if pretty {
       Pretty(node, index=0, indent=0)

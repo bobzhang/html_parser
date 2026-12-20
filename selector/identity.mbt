@@ -28,7 +28,9 @@ priv struct AncestorRepeatGuard {
 let ancestor_chain_acyclic : Int32 = 2147483647
 
 ///|
-fn AncestorRepeatGuard::new(start : @dom.Node) -> AncestorRepeatGuard {
+fn AncestorRepeatGuard::AncestorRepeatGuard(
+  start : @dom.Node,
+) -> AncestorRepeatGuard {
   {
     start,
     tortoise: start,

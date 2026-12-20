@@ -16,7 +16,7 @@ priv struct PrettyIndex {
 }
 
 ///|
-fn PrettyIndex::new(root : @dom.Node) -> PrettyIndex {
+fn PrettyIndex::PrettyIndex(root : @dom.Node) -> PrettyIndex {
   let nodes : Array[@dom.Node] = []
   let parents : Array[Int32] = []
   let stack : Array[(@dom.Node, Int32)] = [(root, -1)]

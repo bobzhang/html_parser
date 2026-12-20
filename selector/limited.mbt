@@ -77,7 +77,7 @@ fn matches_complex_selector_with_context(
     let wanted = parts[needed]
     match combinators[needed] {
       DescendantCombinator => {
-        let repeats = AncestorRepeatGuard::new(current)
+        let repeats = AncestorRepeatGuard(current)
         let mut cursor = current.parent
         let mut found = false
         let mut index = 1

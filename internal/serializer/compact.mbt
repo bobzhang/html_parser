@@ -42,7 +42,7 @@ priv struct HtmlWriter {
 }
 
 ///|
-fn HtmlWriter::new(
+fn HtmlWriter::HtmlWriter(
   root : @dom.Node,
   pretty : Bool,
   indent_size : Int32,
@@ -54,7 +54,7 @@ fn HtmlWriter::new(
     tasks: [],
     outputs: [StringBuilder()],
     pretty_index: if pretty {
-      Some(PrettyIndex::new(root))
+      Some(PrettyIndex(root))
     } else {
       None
     },

@@ -8,7 +8,7 @@ fn apply_drop_kind_transform(
   kind : @dom.NodeKind,
   transform : TransformSpec,
 ) -> Unit {
-  let stack : Array[WalkFrame] = [WalkFrame::new(root)]
+  let stack : Array[WalkFrame] = [WalkFrame(root)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -32,7 +32,7 @@ fn apply_drop_kind_transform(
       transform_remove_child_at(node, index)
     } else {
       frame.index = index + 1
-      stack.push(WalkFrame::new(child))
+      stack.push(WalkFrame(child))
     }
   }
 }
@@ -53,7 +53,7 @@ fn apply_drop_foreign_namespaces_transform(
   root : @dom.Node,
   transform : TransformSpec,
 ) -> Unit {
-  let stack : Array[WalkFrame] = [WalkFrame::new(root)]
+  let stack : Array[WalkFrame] = [WalkFrame(root)]
   while stack.last() is Some(frame) {
     if frame.schedule_template_first(stack) {
       continue
@@ -77,7 +77,7 @@ fn apply_drop_foreign_namespaces_transform(
       transform_remove_child_at(node, index)
     } else {
       frame.index = index + 1
-      stack.push(WalkFrame::new(child))
+      stack.push(WalkFrame(child))
     }
   }
 }
