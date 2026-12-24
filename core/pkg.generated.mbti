@@ -16,12 +16,6 @@ pub(all) suberror HtmlError {
   UnsafeHtml(String)
   SelectorError(String)
 }
-#deprecated
-pub fn HtmlError::equal(Self, Self) -> Bool
-#deprecated
-pub fn HtmlError::not_equal(Self, Self) -> Bool
-#deprecated
-pub fn HtmlError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -33,12 +27,6 @@ pub(all) struct ParseError {
   message : String
 }
 pub fn ParseError::ParseError(String, line? : Int32, column? : Int32, category? : String, message? : String) -> Self
-#deprecated
-pub fn ParseError::equal(Self, Self) -> Bool
-#deprecated
-pub fn ParseError::not_equal(Self, Self) -> Bool
-#deprecated
-pub fn ParseError::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
