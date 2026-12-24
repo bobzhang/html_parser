@@ -21,12 +21,6 @@ pub(all) struct HtmlFmtResult {
   stdout : String
   stderr : String
 }
-#deprecated
-pub fn HtmlFmtResult::equal(Self, Self) -> Bool
-#deprecated
-pub fn HtmlFmtResult::not_equal(Self, Self) -> Bool
-#deprecated
-pub fn HtmlFmtResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

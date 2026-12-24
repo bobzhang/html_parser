@@ -23,12 +23,6 @@ pub(all) enum DecideAction {
   Empty
   Escape
 }
-#deprecated
-pub fn DecideAction::equal(Self, Self) -> Bool
-#deprecated
-pub fn DecideAction::not_equal(Self, Self) -> Bool
-#deprecated
-pub fn DecideAction::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 type TransformSpec
