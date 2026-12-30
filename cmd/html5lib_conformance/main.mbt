@@ -137,11 +137,7 @@ async fn run_suite(
     for id in failures {
       body <+ "\{id}\n"
     }
-    @fs.write_file(
-      expected_path,
-      body.to_string(),
-      create_mode=CreateOrTruncate,
-    )
+    @fs.write_text(expected_path, body.to_string())
     println(
       "wrote \{failures.length()} expected failure(s) to \{expected_path}",
     )
@@ -209,8 +205,8 @@ async fn collect_dat_files(root : String, prefix : String) -> Array[String] {
 ///|
 #coverage.skip
 async fn read_text(path : String) -> String? {
-  let data = @fs.read_file(path) catch { _ => return None }
-  Some(data.text())
+  let data = @fs.read_text(path) catch { _ => return None }
+  Some(data)
 }
 
 ///|
@@ -487,7 +483,7 @@ fn rstrip(line : String) -> String {
 ///|
 #coverage.skip
 async fn eprintln(message : String) -> Unit noraise {
-  @stdio.stderr.write("\{message}\n") catch {
+  @stdio.stderr.text.write("\{message}\n") catch {
     _ => ()
   }
 }

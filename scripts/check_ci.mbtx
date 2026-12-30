@@ -1,9 +1,9 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
-  "moonbitlang/async@0.22.4/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/argparse",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
@@ -214,7 +214,7 @@ async fn check_ci(args : ArrayView[String]) -> Int32 {
     return code
   }
   code = run_step("Check formatting", () => {
-    @process.run("moon", ["fmt", "--check"])
+    @process.run("moon", ["fmt", "--check"]).exit_code
   })
   if code != 0 {
     return code
@@ -224,7 +224,7 @@ async fn check_ci(args : ArrayView[String]) -> Int32 {
     return code
   }
   code = run_step("Type check default target", () => {
-    @process.run("moon", ["check", "--deny-warn", "--warn-list", "+73"])
+    @process.run("moon", ["check", "--deny-warn", "--warn-list", "+73"]).exit_code
   })
   if code != 0 {
     return code
@@ -232,7 +232,7 @@ async fn check_ci(args : ArrayView[String]) -> Int32 {
   code = run_step("Type check all targets", () => {
     @process.run("moon", [
       "check", "--target", "all", "--deny-warn", "--warn-list", "+73",
-    ])
+    ]).exit_code
   })
   if code != 0 {
     return code
@@ -241,7 +241,7 @@ async fn check_ci(args : ArrayView[String]) -> Int32 {
     @process.run("moon", [
       "check", "--target", "native", "cmd/justhtml", "--deny-warn", "--warn-list",
       "+73",
-    ])
+    ]).exit_code
   })
   if code != 0 {
     return code
@@ -1243,7 +1243,7 @@ async fn run_check_scripts() -> Int32 {
     if script.has_suffix(".mbtx") {
       let code = @process.run("moon", [
         "run", "--target", "native", "--build-only", script,
-      ])
+      ]).exit_code
       if code != 0 {
         return code
       }
@@ -1265,7 +1265,7 @@ async fn run_check_interfaces() -> Int32 {
   if @env.get_env_var("SKIP_MBTI_DIFF") is Some("1") {
     return 0
   }
-  let info_code = @process.run("moon", ["info"])
+  let info_code = @process.run("moon", ["info"]).exit_code
   if info_code != 0 {
     return info_code
   }
@@ -1280,7 +1280,7 @@ async fn run_check_interfaces() -> Int32 {
   for path in interface_files {
     args.push(path)
   }
-  @process.run("git", args)
+  @process.run("git", args).exit_code
 }
 
 ///|
@@ -1304,10 +1304,14 @@ async fn run_check_coverage() -> Int32 {
   let minimum_coverage_percent = 90
   // The caret reporter reads instrumentation directly; the simplified reporter
   // uses a separate parser that may lag behind the active compiler syntax.
-  let (code, output) = @process.collect_output_merged("moon", [
-    "coverage", "analyze", "--", "-f", "caret",
-  ])
-  let text = output.text()
+  let res = @process.run(
+    "moon",
+    ["coverage", "analyze", "--", "-f", "caret"],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let code = res.exit_code
+  let text = res.stdout_text()
   write_stdout(text)
   if code != 0 {
     return code
@@ -1414,7 +1418,7 @@ async fn check_html5lib_conformance(args : ArrayView[String]) -> Int32 {
 async fn run_check_html5lib_conformance() -> Int32 {
   let build_code = @process.run("moon", [
     "run", "--target", "native", "--release", "--build-only", "cmd/html5lib_conformance",
-  ])
+  ]).exit_code
   if build_code != 0 {
     return build_code
   }
@@ -1423,14 +1427,14 @@ async fn run_check_html5lib_conformance() -> Int32 {
     eprintln("html5lib conformance runner was not built: \{runner}")
     return 1
   }
-  @process.run(runner, [])
+  @process.run(runner, []).exit_code
 }
 
 ///|
 async fn run_smoke_native_cli() -> Int32 {
   let build_code = @process.run("moon", [
     "run", "--target", "native", "--release", "--build-only", "cmd/justhtml",
-  ])
+  ]).exit_code
   if build_code != 0 {
     return build_code
   }
@@ -1441,47 +1445,57 @@ async fn run_smoke_native_cli() -> Int32 {
   }
   let tmpdir = @fs.tmpdir(prefix="html_parser_check_ci")
   let smoke_input = "\{tmpdir}/smoke.html"
-  @fs.write_file(
-    smoke_input,
-    "<article><p>Hi <b>there</b></p><p>Bye</p></article>",
-    create_mode=CreateOrTruncate,
+  @fs.write_text(
+    smoke_input, "<article><p>Hi <b>there</b></p><p>Bye</p></article>",
   )
-  let (text_code, text_out, text_err) = @process.collect_output(cli, [
-    smoke_input, "--selector", "p", "--format", "text",
-  ])
+  let text_res = @process.run(
+    cli,
+    [smoke_input, "--selector", "p", "--format", "text"],
+    stdout=Collect,
+    stderr=Collect,
+  )
+  let text_code = text_res.exit_code
   if text_code != 0 {
-    eprintln(text_err.text())
+    eprintln(text_res.stderr_text())
     cleanup_tmpdir(tmpdir)
     return text_code
   }
-  if text_out.text() != "Hi there\nBye\n" {
+  let text_out = text_res.stdout_text()
+  if text_out != "Hi there\nBye\n" {
     eprintln("unexpected text extraction output:")
-    eprintln(text_out.text())
+    eprintln(text_out)
     cleanup_tmpdir(tmpdir)
     return 1
   }
   let empty_input = "\{tmpdir}/empty.html"
-  @fs.write_file(empty_input, "<p>Hello</p>", create_mode=CreateOrTruncate)
-  let (empty_code, empty_out, empty_err) = @process.collect_output(cli, [
-    empty_input, "--selector", ".does-not-exist",
-  ])
-  if empty_code != 1 || !empty_out.text().is_empty() {
+  @fs.write_text(empty_input, "<p>Hello</p>")
+  let empty_res = @process.run(
+    cli,
+    [empty_input, "--selector", ".does-not-exist"],
+    stdout=Collect,
+    stderr=Collect,
+  )
+  if empty_res.exit_code != 1 || !empty_res.stdout_text().is_empty() {
     eprintln(
       "missing-selector smoke test expected exit code 1 and empty stdout",
     )
-    eprintln(empty_err.text())
+    eprintln(empty_res.stderr_text())
     cleanup_tmpdir(tmpdir)
     return 1
   }
-  let (wiki_code, wiki_out, wiki_err) = @process.collect_output(cli, [
-    "tests/fixtures/justhtml/data/wikipedia.html", "--format", "markdown",
-  ])
+  let wiki_res = @process.run(
+    cli,
+    ["tests/fixtures/justhtml/data/wikipedia.html", "--format", "markdown"],
+    stdout=Collect,
+    stderr=Collect,
+  )
+  let wiki_code = wiki_res.exit_code
   if wiki_code != 0 {
-    eprintln(wiki_err.text())
+    eprintln(wiki_res.stderr_text())
     cleanup_tmpdir(tmpdir)
     return wiki_code
   }
-  let wikipedia = wiki_out.text()
+  let wikipedia = wiki_res.stdout_text()
   match first_nonblank_line(wikipedia) {
     Some(line) =>
       if !line.has_prefix("<img") {
@@ -1528,7 +1542,7 @@ async fn smoke_benchmarks(args : ArrayView[String]) -> Int32 {
 async fn run_smoke_benchmarks() -> Int32 {
   let build_code = @process.run("moon", [
     "run", "--target", "native", "--release", "--build-only", "cmd/benchmark",
-  ])
+  ]).exit_code
   if build_code != 0 {
     return build_code
   }
@@ -1537,15 +1551,19 @@ async fn run_smoke_benchmarks() -> Int32 {
     eprintln("benchmark runner was not built: \{runner}")
     return 1
   }
-  @process.run(runner, ["--quick"])
+  @process.run(runner, ["--quick"]).exit_code
 }
 
 ///|
 async fn run_check_cram_cli() -> Int32 {
-  let (code, output) = @process.collect_output_merged("moon", [
-    "cram", "test", "--release", "tests/cram",
-  ])
-  let text = output.text()
+  let res = @process.run(
+    "moon",
+    ["cram", "test", "--release", "tests/cram"],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let code = res.exit_code
+  let text = res.stdout_text()
   write_stdout(text)
   if code == 0 {
     return 0
@@ -1568,10 +1586,14 @@ async fn run_verify_mooncakes_package(skip_without_credentials : Bool) -> Int32 
     )
     return 0
   }
-  let (exit_code, output) = @process.collect_output_merged("moon", [
-    "publish", "--dry-run",
-  ])
-  let text = output.text()
+  let res = @process.run(
+    "moon",
+    ["publish", "--dry-run"],
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let exit_code = res.exit_code
+  let text = res.stdout_text()
   write_stdout(text)
   if exit_code == 0 {
     return run_check_publish_archive("")
@@ -1597,14 +1619,17 @@ async fn run_verify_mooncakes_package(skip_without_credentials : Bool) -> Int32 
 
 ///|
 async fn check_bad_option(script : String, usage : String) -> Bool {
-  let (code, _stdout, stderr) = @process.collect_output("moon", [
-    "run", "--target", "native", script, "--bad-option",
-  ])
-  if code == 0 {
+  let res = @process.run(
+    "moon",
+    ["run", "--target", "native", script, "--bad-option"],
+    stdout=Collect,
+    stderr=Collect,
+  )
+  if res.exit_code == 0 {
     eprintln("\{script} accepted an invalid option")
     return false
   }
-  let message = stderr.text()
+  let message = res.stderr_text()
   if !message.contains(usage) {
     eprintln("\{script} invalid-option output did not contain expected usage")
     eprintln(message)
@@ -1620,8 +1645,14 @@ async fn run_test_target(label : String, args : ArrayView[String]) -> Int32 {
   for arg in args {
     moon_args.push(arg)
   }
-  let (code, output) = @process.collect_output_merged("moon", moon_args)
-  let text = output.text()
+  let res = @process.run(
+    "moon",
+    moon_args,
+    stdout=Collect,
+    stderr=DuplicateStdout,
+  )
+  let code = res.exit_code
+  let text = res.stdout_text()
   write_stdout(text)
   if code != 0 {
     return code
@@ -1727,7 +1758,7 @@ fn first_nonblank_line(text : String) -> String? {
 
 ///|
 async fn cleanup_tmpdir(path : String) -> Unit {
-  @fs.rmdir(path, recursive=true) catch {
+  @fs.remove(path, recursive=true) catch {
     _ => ()
   }
 }
@@ -1752,25 +1783,25 @@ async fn git_ls_files(patterns : ArrayView[String]) -> Array[String] {
   for pattern in patterns {
     args.push(pattern)
   }
-  let (code, stdout, stderr) = @process.collect_output("git", args)
-  if code != 0 {
-    eprintln(stderr.text())
+  let res = @process.run("git", args, stdout=Collect, stderr=Collect)
+  if res.exit_code != 0 {
+    eprintln(res.stderr_text())
     []
   } else {
-    split_lines(stdout.text())
+    split_lines(res.stdout_text())
   }
 }
 
 ///|
 async fn read_text(path : String) -> String? {
-  let data = @fs.read_file(path) catch { _ => return None }
-  Some(data.text())
+  let data = @fs.read_text(path) catch { _ => return None }
+  Some(data)
 }
 
 ///|
 async fn read_bytes(path : String) -> Bytes? {
-  let data = @fs.read_file(path) catch { _ => return None }
-  Some(data.binary())
+  let data = @fs.read_binary(path) catch { _ => return None }
+  Some(data)
 }
 
 ///|
@@ -2800,8 +2831,8 @@ async fn check_native_cli_metadata(name : String?) -> Bool {
   match (cli_pkg, cli_main) {
     (Some(pkg_text), Some(main_text)) => {
       let package_needles = [
-        "supported_targets = \"+native\"", "pkgtype(kind: \"executable\")", "\"moonbitlang/async\"",
-        "\"moonbitlang/async/fs\"", "\"moonbitlang/async/stdio\"",
+        "supported_targets = \"+native\"", "pkgtype(kind: \"executable\")", "\"moonbitlang/core/async\"",
+        "\"moonbitlang/core/async/fs\"", "\"moonbitlang/core/async/stdio\"",
       ]
       for needle in package_needles {
         ok = require_text(pkg_text, needle, "cmd/justhtml/moon.pkg") && ok
@@ -2820,10 +2851,9 @@ async fn check_native_cli_metadata(name : String?) -> Bool {
       }
       for
         needle in [
-          "async fn main", "@html_parser.cli_read_plan(args)", "@stdio.stdin.read_all().binary()",
-          "@fs.read_file(path).binary()", "@fs.write_file(path, content, create_mode=CreateOrTruncate)",
-          "@stdio.stdout.write(result.stdout)", "@stdio.stderr.write(result.stderr)",
-          "extern \"C\" fn exit_process(code : Int32) = \"exit\"",
+          "async fn main", "@html_parser.cli_read_plan(args)", "@stdio.stdin.read_all()",
+          "@fs.read_binary(path)", "@fs.write_text(path, content)", "@stdio.stdout.text.write(result.stdout)",
+          "@stdio.stderr.text.write(result.stderr)", "extern \"C\" fn exit_process(code : Int32) = \"exit\"",
         ] {
         ok = require_text(main_text, needle, "cmd/justhtml/main.mbt") && ok
       }
@@ -3078,10 +3108,10 @@ async fn eprintln(message : String) -> Unit {
 
 ///|
 async fn write_stderr(message : String) -> Unit {
-  @stdio.stderr.write(message)
+  @stdio.stderr.text.write(message)
 }
 
 ///|
 async fn write_stdout(message : String) -> Unit {
-  @stdio.stdout.write(message)
+  @stdio.stdout.text.write(message)
 }

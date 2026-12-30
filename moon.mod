@@ -2,10 +2,6 @@ name = "bobzhang/html_parser"
 
 version = "0.2.8"
 
-import {
-  "moonbitlang/async@0.22.11",
-}
-
 readme = "README.mbt.md"
 
 repository = "https://github.com/bobzhang/html_parser"

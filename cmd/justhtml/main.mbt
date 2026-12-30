@@ -47,9 +47,9 @@ fn cli_immediate(
 #coverage.skip
 async fn read_cli_input(path : String) -> Bytes {
   if path == "-" {
-    @stdio.stdin.read_all().binary()
+    @stdio.stdin.read_all()
   } else {
-    @fs.read_file(path).binary()
+    @fs.read_binary(path)
   }
 }
 
@@ -58,13 +58,13 @@ async fn read_cli_input(path : String) -> Bytes {
 async fn emit_cli_result(result : @html_parser.CliResult) -> Unit {
   if result.file_output_path is Some(path) &&
     result.file_output_content is Some(content) {
-    @fs.write_file(path, content, create_mode=CreateOrTruncate)
+    @fs.write_text(path, content)
   }
   if !result.stdout.is_empty() {
-    @stdio.stdout.write(result.stdout)
+    @stdio.stdout.text.write(result.stdout)
   }
   if !result.stderr.is_empty() {
-    @stdio.stderr.write(result.stderr)
+    @stdio.stderr.text.write(result.stderr)
   }
   if result.exit_code != 0 {
     exit_process(result.exit_code)
