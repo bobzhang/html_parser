@@ -34,7 +34,7 @@ async fn main_async() -> Unit {
     eprintln("benchmark fixture not found: \{fixture}")
     exit_process(2)
   }
-  let html = @fs.read_file(fixture).text() catch {
+  let html = @fs.read_text(fixture) catch {
     error => {
       eprintln("could not read \{fixture}: \{error}")
       exit_process(1)
@@ -209,7 +209,7 @@ fn pad(text : String, width : Int32) -> String {
 ///|
 #coverage.skip
 async fn eprintln(message : String) -> Unit noraise {
-  @stdio.stderr.write("\{message}\n") catch {
+  @stdio.stderr.text.write("\{message}\n") catch {
     _ => ()
   }
 }
